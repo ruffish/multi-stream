@@ -3,12 +3,14 @@ import { Toaster } from 'react-hot-toast';
 import { useStreamStore } from './store/streamStore';
 import { urlState } from './utils/urlState';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { applyGlobalMute } from './utils/muteAll';
 import GlobalControls from './components/GlobalControls';
 import StreamContainer from './components/StreamContainer';
 import './styles/App.css';
 
 function App() {
   const isFullscreen = useStreamStore((state) => state.isFullscreen);
+  const isMuted = useStreamStore((state) => state.isMuted);
   const streams = useStreamStore((state) => state.streams);
   const setMode = useStreamStore((state) => state.setMode);
   const reorderStreams = useStreamStore((state) => state.reorderStreams);
@@ -34,6 +36,11 @@ function App() {
     const newUrl = urlState.buildShareUrl(streams);
     window.history.replaceState({}, '', newUrl);
   }, [streams]);
+
+  // Apply global mute to all embedded players when the flag changes
+  useEffect(() => {
+    applyGlobalMute(isMuted);
+  }, [isMuted, streams]);
   
   return (
     <div className={`app ${isFullscreen ? 'fullscreen' : ''}`}>
